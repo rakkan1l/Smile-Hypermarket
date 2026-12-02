@@ -7,9 +7,11 @@ import { cn } from "@/lib/cn";
  * Files live in /public/images/brand:
  *   logo-horizontal.png        full-colour lock-up (bag mark + wordmark)
  *   logo-horizontal-white.png  single-colour white version for dark photos
+ *   logo-horizontal-dark.png   full-colour, lifted for the dark theme (the deep blue
+ *                              of the standard file is too dim on a dark surface)
  *   logo-stacked.png           original stacked layout
  */
-const RATIO = 765 / 240;
+const RATIO = 900 / 271;
 
 export function Logo({
   tone = "dark",
@@ -31,7 +33,16 @@ export function Logo({
         width={width}
         height={height}
         priority
-        className={cn("absolute inset-0 h-full w-full transition-opacity duration-500", light ? "opacity-0" : "opacity-100")}
+        className={cn("absolute inset-0 h-full w-full transition-opacity duration-500", light ? "opacity-0" : "opacity-100 dark:opacity-0")}
+      />
+      <Image
+        src="/images/brand/logo-horizontal-dark.png"
+        alt=""
+        aria-hidden
+        width={width}
+        height={height}
+        priority
+        className={cn("absolute inset-0 h-full w-full transition-opacity duration-500", light ? "opacity-0" : "opacity-0 dark:opacity-100")}
       />
       <Image
         src="/images/brand/logo-horizontal-white.png"

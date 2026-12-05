@@ -33,9 +33,22 @@ export type Outlet = {
   departments: string[];
 };
 
+export type OutletDraft = Omit<Outlet, "id"> & { id?: string };
+
+export const emptyOutlet: OutletDraft = {
+  slug: "", name: "", short_name: "", format: "Hypermarket", country: "India",
+  city: "", area: "", address: "", intro: "", phone: "", whatsapp: "",
+  opening_hours: "", image: "", gallery: [], map_url: "",
+  latitude: null, longitude: null, status: "open", departments: [],
+};
+
 const digits = (s: string) => s.replace(/\D/g, "");
 
-export function OutletEditor({ initial }: { initial: Outlet }) {
+/** URL-safe slug from the outlet name. */
+const slugify = (s: string) =>
+  s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 60);
+
+export function OutletEditor({ initial, isNew = false }: { initial: OutletDraft; isNew?: boolean }) {
   const router = useRouter();
   const [form, setForm] = useState(initial);
   const [state, setState] = useState<SaveState>("idle");
@@ -49,18 +62,51 @@ export function OutletEditor({ initial }: { initial: Outlet }) {
   };
 
   async function save() {
+    if (isNew && (!form.name.trim() || !form.city.trim())) {
+      setState("error");
+      setError("Please fill in the outlet name and the city.");
+      return;
+    }
+
     setState("saving");
     setError("");
 
+    const supabase = createClient();
     const { id, ...fields } = form;
-    const { error } = await createClient()
-      .from("outlets")
-      .update({ ...fields, whatsapp: digits(fields.whatsapp) })
-      .eq("id", id);
+    // The web address is made once, from the name, and never changes
+    // afterwards so links already shared keep working.
+    const slug = fields.slug || slugify(fields.name);
+    if (!slug) { setState("error"); setError("Please give the outlet a name."); return; }
+    const payload = {
+      ...fields,
+      slug,
+      short_name: fields.short_name.trim() || fields.name.trim(),
+      whatsapp: digits(fields.whatsapp),
+    };
 
-    if (error) { setState("error"); setError(error.message); return; }
+    let error;
+    if (isNew) {
+      // New outlets go to the end of the list.
+      const { data: last } = await supabase
+        .from("outlets").select("sort_order").order("sort_order", { ascending: false }).limit(1);
+      ({ error } = await supabase
+        .from("outlets")
+        .insert({ ...payload, sort_order: (last?.[0]?.sort_order ?? 0) + 1 }));
+    } else {
+      ({ error } = await supabase.from("outlets").update(payload).eq("id", id!));
+    }
 
-    const published = await publishChanges(["/outlets", `/outlets/${form.slug}`, "/contact"]);
+    if (error) {
+      setState("error");
+      setError(
+        error.code === "23505"
+          ? "An outlet with that name already exists. Try a slightly different name."
+          : error.message,
+      );
+      return;
+    }
+
+    const published = await publishChanges(["/outlets", `/outlets/${slug}`, "/contact"]);
     if (!published.ok) {
       // The data saved, but the website is still showing the old
       // version. Say so rather than reporting a clean success.
@@ -71,6 +117,7 @@ export function OutletEditor({ initial }: { initial: Outlet }) {
     }
     setState("saved");
     setDirty(false);
+    if (isNew) router.push("/admin/outlets");
     router.refresh();
   }
 
@@ -80,12 +127,14 @@ export function OutletEditor({ initial }: { initial: Outlet }) {
         <Link href="/admin/outlets" className="inline-flex items-center gap-2 font-ui text-sm text-ink-soft hover:text-ink">
           <ArrowLeft aria-hidden className="size-4" /> All outlets
         </Link>
-        <Link
-          href={`/outlets/${form.slug}`} target="_blank"
-          className="inline-flex items-center gap-2 font-ui text-sm text-ink-soft hover:text-ink"
-        >
-          View on website <ExternalLink aria-hidden className="size-3.5" />
-        </Link>
+        {!isNew && (
+          <Link
+            href={`/outlets/${form.slug}`} target="_blank"
+            className="inline-flex items-center gap-2 font-ui text-sm text-ink-soft hover:text-ink"
+          >
+            View on website <ExternalLink aria-hidden className="size-3.5" />
+          </Link>
+        )}
       </div>
 
       <Card title="Photos" description="The main photo heads the outlet page; the gallery feeds the slider beneath it.">
@@ -93,13 +142,13 @@ export function OutletEditor({ initial }: { initial: Outlet }) {
           label="Main photo"
           hint="Usually the storefront"
           value={form.image}
-          folder={`outlets/${form.slug}`}
+          folder={`outlets/${form.slug || "new"}`}
           onChange={(url) => set("image", url)}
         />
         <div className="mt-8">
           <GalleryField
             value={form.gallery}
-            folder={`outlets/${form.slug}`}
+            folder={`outlets/${form.slug || "new"}`}
             onChange={(v) => set("gallery", v)}
           />
         </div>
@@ -129,6 +178,11 @@ export function OutletEditor({ initial }: { initial: Outlet }) {
             value={form.short_name} onChange={(e) => set("short_name", e.target.value)} />
           <TextField label="City" value={form.city} onChange={(e) => set("city", e.target.value)} />
           <TextField label="Area" value={form.area} onChange={(e) => set("area", e.target.value)} />
+          <SelectField label="Country" value={form.country}
+            onChange={(e) => set("country", e.target.value as Outlet["country"])}>
+            <option value="India">India</option>
+            <option value="UAE">UAE</option>
+          </SelectField>
           <SelectField label="Format" value={form.format}
             onChange={(e) => set("format", e.target.value as Outlet["format"])}>
             <option value="Hypermarket">Hypermarket</option>

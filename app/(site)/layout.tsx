@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <SiteSettingsProvider value={settings}>
-      <Navbar />
+      <Navbar outlets={outlets} />
       <main id="main">{children}</main>
       <Footer settings={settings} />
       <WhatsAppFloat outlets={outlets} />

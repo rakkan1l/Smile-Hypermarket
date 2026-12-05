@@ -5,14 +5,14 @@ import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { mainNav } from "@/data/site";
-import { openOutlets } from "@/data/outlets";
+import type { Outlet } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { isActivePath } from "@/lib/nav";
 import { ButtonLink } from "@/components/ui/Button";
 import { SocialIconLinks } from "@/components/ui/SocialIconLinks";
 
 
-export function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => void }) {
+export function MobileMenu({ pathname, onClose, outlets }: { pathname: string; onClose: () => void; outlets: Outlet[] }) {
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -81,7 +81,7 @@ export function MobileMenu({ pathname, onClose }: { pathname: string; onClose: (
 
         <div>
           <p className="font-ui text-xs uppercase tracking-[0.22em] text-ink-muted">Our outlets</p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">{openOutlets.map((o) => o.shortName).join(" · ")}</p>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">{outlets.map((o) => o.shortName).join(" · ")}</p>
         </div>
 
         <SocialIconLinks />

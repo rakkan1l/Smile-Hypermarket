@@ -15,7 +15,8 @@ import { ApplicationForm } from "@/components/careers/ApplicationForm";
 // itself within a minute if that ever fails.
 export const revalidate = 60;
 
-export const dynamicParams = false;
+// A vacancy posted in the admin has no page at build time; render it on first visit.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await getJobs()).map((j) => ({ slug: j.slug }));

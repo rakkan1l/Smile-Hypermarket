@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { LoaderCircle } from "lucide-react";
-import { outlets } from "@/data/outlets";
+import type { Outlet } from "@/lib/types";
 import { email, minLength, phone, required } from "@/lib/forms/validation";
 import { submitContactForm } from "@/lib/forms/submit";
 import { Button } from "@/components/ui/Button";
@@ -13,7 +13,7 @@ import { useFormState } from "@/components/forms/useFormState";
 type Key = "fullName" | "phone" | "email" | "outlet" | "subject" | "message";
 const SUBJECTS = ["General enquiry", "Product availability", "Feedback", "Supplier / partnership", "Other"];
 
-export function ContactForm({ outletSlug = "" }: { outletSlug?: string }) {
+export function ContactForm({ outletSlug = "", outlets }: { outletSlug?: string; outlets: Outlet[] }) {
   const { field, errors, handleSubmit, status, submitError, setValues, reset } = useFormState<Key>({
     initial: { fullName: "", phone: "", email: "", outlet: outletSlug, subject: "", message: "" },
     schema: {

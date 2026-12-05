@@ -119,7 +119,7 @@ export function ContactExplorer({ outlets }: { outlets: Outlet[] }) {
               />
             </div>
             <div className="rounded-[var(--radius-lg)] border border-line bg-white p-6 sm:p-10 lg:col-span-8">
-              <ContactForm outletSlug={selected.slug} />
+              <ContactForm outletSlug={selected.slug} outlets={outlets} />
             </div>
           </div>
         </Container>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -14,11 +14,19 @@ export default async function AdminOutletsPage() {
 
   return (
     <>
-      <header className="mb-8">
-        <h1 className="font-display text-4xl tracking-[-0.03em] text-ink">Outlets</h1>
-        <p className="mt-3 max-w-2xl text-ink-soft">
-          Choose an outlet to change its photos, phone number, address or departments.
-        </p>
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-4xl tracking-[-0.03em] text-ink">Outlets</h1>
+          <p className="mt-3 max-w-2xl text-ink-soft">
+            Choose an outlet to change its photos, phone number, address or departments, or add a new one.
+          </p>
+        </div>
+        <Link
+          href="/admin/outlets/new"
+          className="inline-flex items-center gap-2 rounded-full bg-smile-blue px-5 py-2.5 font-ui text-[15px] text-white transition hover:bg-smile-blue-dark"
+        >
+          <Plus aria-hidden className="size-4" /> Add an outlet
+        </Link>
       </header>
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

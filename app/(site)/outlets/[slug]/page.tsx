@@ -19,7 +19,8 @@ import { OutletTile } from "@/components/outlets/OutletTile";
 // itself within a minute if that ever fails.
 export const revalidate = 60;
 
-export const dynamicParams = false;
+// A new outlet added in the admin has no page at build time; render it on first visit.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await getOutlets()).map((o) => ({ slug: o.slug }));

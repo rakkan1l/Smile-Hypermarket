@@ -8,6 +8,7 @@ import { MapPin } from "lucide-react";
 import { mainNav } from "@/data/site";
 import { cn } from "@/lib/cn";
 import { isActivePath } from "@/lib/nav";
+import type { Outlet } from "@/lib/types";
 import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
@@ -17,7 +18,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const IMAGE_HERO_ROUTES = [/^\/$/, /^\/about$/, /^\/careers$/, /^\/outlets\/[^/]+$/];
 
 
-export function Navbar() {
+export function Navbar({ outlets }: { outlets: Outlet[] }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -118,7 +119,7 @@ export function Navbar() {
         </div>
       </header>
 
-      <AnimatePresence>{open && <MobileMenu pathname={pathname} onClose={() => setOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>{open && <MobileMenu pathname={pathname} onClose={() => setOpen(false)} outlets={outlets} />}</AnimatePresence>
     </>
   );
 }
